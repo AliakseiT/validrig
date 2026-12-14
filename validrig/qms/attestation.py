@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Attestation block — the trust product.
 
 The attestation is the content hash of the pinned inputs, never of the rendered

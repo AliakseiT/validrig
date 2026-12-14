@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Ingestion boundary: pseudonymize source text before it reaches the engine.
 
 This is the ONLY place that ever sees raw identifiers. Downstream (casebank, run

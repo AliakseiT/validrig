@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Enforced ingestion pipeline: raw case -> pseudonymized, store-safe case (B1).
 
 This is the *only* sanctioned path from raw source text into the casebank. It

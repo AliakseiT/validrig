@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """The validrig engine — use-case-agnostic evaluation core.
 
 The engine contains no use-case-specific logic. Everything specific to an

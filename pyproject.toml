@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "validrig — the DearAuditor Eval engine: an evaluation harness factory for LLM-based clinical workflows"
 readme = "README.md"
 requires-python = ">=3.12"
-license = { text = "AGPL-3.0-or-later" }
+license = { text = "Apache-2.0" }
 authors = [{ name = "Aliaksei Tsitovich" }]
 dependencies = [
     "pydantic>=2.6",

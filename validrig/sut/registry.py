@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Build a concrete SUT adapter from a declarative ``SUTSpec``.
 
 The mapping from spec to adapter is the only place the engine decides *how* to

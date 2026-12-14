@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Load, validate, and content-hash an intended-use pack from a directory.
 
 The loader reads the declarative files, validates them against the pack schema

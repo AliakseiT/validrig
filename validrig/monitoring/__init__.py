@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Post-market monitoring: production signals -> MonitoringSnapshot -> drift.
 
 Ingests *already-pseudonymized* production events (element-presence booleans and

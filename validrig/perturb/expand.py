@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Battery expansion: turn a declarative battery into concrete work units.
 
 The engine composes the declared perturbation axes in declaration order and

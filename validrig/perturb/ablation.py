@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Ablation axis: drop one or more case elements.
 
 Ablation is how information value is measured — remove an element and observe

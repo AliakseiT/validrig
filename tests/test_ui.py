@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Calibration UI: verifies the endpoints, storage, and the loop closing.
 
 Tests the DATA PATH (endpoints, human-grade persistence, agreement, gate) fully

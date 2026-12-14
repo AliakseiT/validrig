@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """FastAPI app for judge calibration review.
 
 The app factory takes the pack, the run store, and a calibration store, plus the

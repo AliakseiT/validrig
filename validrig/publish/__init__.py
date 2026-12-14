@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Publish pinned run evidence as site-ready content.
 
 ``rig publish`` turns a pack plus one or more pinned runs into a structured

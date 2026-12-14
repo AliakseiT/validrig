@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Adapter interface shared by every system under test.
 
 Whatever the SUT is — a single call, a chain, an agent, a third-party API — the

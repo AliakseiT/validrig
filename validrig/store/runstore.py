@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Append-only run store.
 
 Run metadata lives in a small SQLite database (easy to query, no server); the

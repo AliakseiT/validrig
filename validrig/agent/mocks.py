@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Deterministic tool mocks — the agent analog of the fake model.
 
 A mock is a recorded tool response keyed by ``(case_id, tool, args_hash)``. An

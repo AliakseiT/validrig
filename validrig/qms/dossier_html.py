@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Render a validation dossier as a self-contained, printable HTML page.
 
 Design choices (a document meant to be printed, possibly in grayscale):

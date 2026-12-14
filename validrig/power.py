@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Shared statistical-power guard.
 
 A rate computed over a handful of observations is noise, not signal. Both the

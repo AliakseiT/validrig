@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Deterministic calibration sampling.
 
 Selects a reproducible subset of a run's generations for human double-grading.

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Append-only store for human calibration grades (and adjudications).
 
 Kept separate from the run store so the immutable judge grades are never

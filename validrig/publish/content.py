@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Assemble the ``pipeline`` content object from spec + pinned runs.
 
 The output is a plain dict shaped for a data-only site content module: page

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Transformer abstraction and registry for the perturbation engine.
 
 A ``Transformer`` is an engine-level, reusable axis that rewrites a case based on

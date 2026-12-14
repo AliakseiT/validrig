@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Reference to the QMS baseline revision these mappers target.
 
 Recording the exact upstream baseline tag and per-template ``version:`` in every

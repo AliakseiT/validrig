@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Native G-Eval LLM judge, exercised fully offline via a mocked transport."""
 
 import json

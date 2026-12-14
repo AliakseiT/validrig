@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Emit published content as JSON or a data-only TypeScript module.
 
 The TypeScript emitter writes exactly one typed constant plus a generated-file

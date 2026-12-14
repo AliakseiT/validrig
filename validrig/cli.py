@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Command-line interface: run a battery from a pack and emit artifacts."""
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Per-battery judge selection, and the pin that must name the real judge.
 
 The engine's credibility claim is that the judge config is part of the run hash.

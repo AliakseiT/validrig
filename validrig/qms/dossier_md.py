@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Render a validation dossier as GitHub-flavoured Markdown.
 
 Markdown renders inline on GitHub (unlike HTML), so this is the format reviewers
