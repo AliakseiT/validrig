@@ -8,9 +8,12 @@ import json
 import sys
 from pathlib import Path
 
+import yaml
+
 from validrig.diff import diff_runs
 from validrig.execute import run_battery
-from validrig.packio.loader import load_pack
+from validrig.monitoring.ingest import MonitoringIngestError
+from validrig.packio.loader import PackValidationError, load_pack
 from validrig.qms.calibration_record import build_calibration_status
 from validrig.qms.dossier import build_dossier
 from validrig.qms.dossier_html import render_dossier_html
@@ -24,6 +27,7 @@ from validrig.qms.render import (
     write_text,
 )
 from validrig.store.runstore import RunStore
+from validrig.sut.auth import MissingApiKeyError
 from validrig.version import ENGINE_VERSION
 
 
@@ -426,6 +430,65 @@ def _cmd_ui(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_runs(args: argparse.Namespace) -> int:
+    if not (args.runs / "runs.sqlite").is_file():
+        print("[]" if args.json else f"no runs in {args.runs}")
+        return 0
+
+    store = RunStore(args.runs)
+    entries: list[tuple[str, str, dict[str, object]]] = []
+    for rid in store.list_runs():
+        run = store.read_run(rid)
+        pins = run.pins
+        if args.pack and pins.pack_id != args.pack:
+            continue
+        if args.battery and pins.battery_id != args.battery:
+            continue
+        if args.sut and pins.sut_id != args.sut:
+            continue
+        report = store.read_report(rid)
+        overall_pass = report.get("acceptance", {}).get("overall_pass") if report else None
+        acceptance = "PASS" if overall_pass is True else "FAIL" if overall_pass is False else "-"
+        row: dict[str, object] = {
+            "run_id": rid,
+            "pack_id": pins.pack_id,
+            "pack_version": pins.pack_version,
+            "battery_id": pins.battery_id,
+            "sut_id": pins.sut_id,
+            "seed": pins.seed,
+            "acceptance": acceptance,
+            "timestamp": run.meta.timestamp,
+        }
+        entries.append((run.meta.timestamp, rid, row))
+
+    entries.sort(key=lambda item: (item[0], item[1]), reverse=True)
+    rows = [item[2] for item in entries]
+    if args.json:
+        print(json.dumps(rows, indent=2))
+        return 0
+    if not rows:
+        print("no runs found")
+        return 0
+
+    columns = (
+        ("RUN_ID", "run_id"),
+        ("PACK", "pack_id"),
+        ("BATTERY", "battery_id"),
+        ("SUT", "sut_id"),
+        ("SEED", "seed"),
+        ("ACCEPTANCE", "acceptance"),
+        ("TIMESTAMP", "timestamp"),
+    )
+    widths = [
+        max(len(header), *(len(str(r[key])) for r in rows))
+        for header, key in columns
+    ]
+    print("  ".join(header.ljust(w) for (header, _), w in zip(columns, widths)))
+    for r in rows:
+        print("  ".join(str(r[key]).ljust(w) for (_, key), w in zip(columns, widths)))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="rig", description="validrig — the DearAuditor Eval engine")
     parser.add_argument("--version", action="version", version=f"validrig {ENGINE_VERSION}")
@@ -438,8 +501,18 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--seed", type=int, default=0, help="deterministic seed")
     run.set_defaults(func=_cmd_run)
 
+    runs = sub.add_parser("runs", help="list recorded runs in a run store")
+    runs.add_argument("--runs", "--out", dest="runs", type=Path, default=Path("./runs"),
+                      help="run store root (default: ./runs)")
+    runs.add_argument("--pack", default=None, help="filter by pack id")
+    runs.add_argument("--battery", default=None, help="filter by battery id")
+    runs.add_argument("--sut", default=None, help="filter by SUT id")
+    runs.add_argument("--json", action="store_true", help="emit machine-readable JSON")
+    runs.set_defaults(func=_cmd_runs)
+
     diff = sub.add_parser("diff", help="diff two runs in a store (baseline vs candidate)")
-    diff.add_argument("--out", type=Path, default=Path("./runs"), help="run store root")
+    diff.add_argument("--runs", "--out", dest="out", type=Path, default=Path("./runs"),
+                      help="run store root (default: ./runs; --out is an alias)")
     diff.add_argument("--baseline", required=True, help="baseline run id")
     diff.add_argument("--candidate", required=True, help="candidate run id")
     diff.set_defaults(func=_cmd_diff)
@@ -447,11 +520,13 @@ def build_parser() -> argparse.ArgumentParser:
     qms = sub.add_parser("qms", help="emit QMS V&V plan + report for a run")
     qms.add_argument("pack", type=Path, help="path to the pack directory")
     qms.add_argument("--run", required=True, help="run id to render QMS records for")
-    qms.add_argument("--out", type=Path, default=Path("./runs"), help="run store root")
+    qms.add_argument("--runs", "--out", dest="out", type=Path, default=Path("./runs"),
+                     help="run store root (default: ./runs; --out is an alias)")
     qms.set_defaults(func=_cmd_qms)
 
     qms_change = sub.add_parser("qms-change", help="emit a QMS change request from a run diff")
-    qms_change.add_argument("--out", type=Path, default=Path("./runs"), help="run store root")
+    qms_change.add_argument("--runs", "--out", dest="out", type=Path, default=Path("./runs"),
+                            help="run store root (default: ./runs; --out is an alias)")
     qms_change.add_argument("--baseline", required=True, help="baseline run id")
     qms_change.add_argument("--candidate", required=True, help="candidate run id")
     qms_change.set_defaults(func=_cmd_qms_change)
@@ -459,7 +534,8 @@ def build_parser() -> argparse.ArgumentParser:
     dossier = sub.add_parser("dossier", help="render a consolidated printable HTML validation dossier for a run")
     dossier.add_argument("pack", type=Path, help="path to the pack directory")
     dossier.add_argument("--run", required=True, help="run id")
-    dossier.add_argument("--out", type=Path, default=Path("./runs"), help="run store root")
+    dossier.add_argument("--runs", "--out", dest="out", type=Path, default=Path("./runs"),
+                         help="run store root (default: ./runs; --out is an alias)")
     dossier.set_defaults(func=_cmd_dossier)
 
     monitor = sub.add_parser("monitor", help="ingest production events -> monitoring snapshot + drift + PMS/AIMS")
@@ -468,7 +544,8 @@ def build_parser() -> argparse.ArgumentParser:
     monitor.add_argument("--events", required=True, type=Path, help="JSONL of pseudonymized production events")
     monitor.add_argument("--prior", type=Path, default=None, help="optional prior-period events for trend")
     monitor.add_argument("--period", default=None, help="period label (defaults to the events' period)")
-    monitor.add_argument("--out", type=Path, default=Path("./runs"), help="run store root")
+    monitor.add_argument("--runs", "--out", dest="out", type=Path, default=Path("./runs"),
+                         help="run store root (default: ./runs; --out is an alias)")
     monitor.set_defaults(func=_cmd_monitor)
 
     lint = sub.add_parser("lint", help="check a pack for authoring gaps")
@@ -519,7 +596,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     ui = sub.add_parser("ui", help="launch the calibration review UI (needs the 'ui' extra)")
     ui.add_argument("pack", type=Path, help="path to the pack directory")
-    ui.add_argument("--out", type=Path, default=Path("./runs"), help="run store root")
+    ui.add_argument("--runs", "--out", dest="out", type=Path, default=Path("./runs"),
+                    help="run store root (default: ./runs; --out is an alias)")
     ui.add_argument("--grader", default="reviewer", help="grader identity for recorded grades")
     ui.add_argument("--host", default="127.0.0.1", help="bind host (default localhost only)")
     ui.add_argument("--port", type=int, default=8080, help="bind port")
@@ -531,7 +609,21 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv if argv is not None else sys.argv[1:])
-    return args.func(args)
+    try:
+        return args.func(args)
+    except (
+        FileNotFoundError,
+        KeyError,
+        ValueError,
+        OSError,
+        yaml.YAMLError,
+        PackValidationError,
+        MonitoringIngestError,
+        MissingApiKeyError,
+    ) as exc:
+        msg = exc.args[0] if isinstance(exc, KeyError) and len(exc.args) == 1 else exc
+        print(f"error: {msg}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":
