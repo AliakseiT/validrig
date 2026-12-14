@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Ingestion-boundary pseudonymization: contract + lightweight Presidio backend.
 
 The Presidio tests skip where the [deid] extra (or the spaCy model) is not

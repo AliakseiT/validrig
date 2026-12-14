@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Native G-Eval-style LLM judge.
 
 Implements the G-Eval *method* — evaluate an output against a criterion, guided

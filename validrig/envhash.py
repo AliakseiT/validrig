@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Environment hash — pins the runtime that produced a run.
 
 The env hash captures the Python version, the engine version, and the versions

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Resolve API-key auth headers from the environment.
 
 The API key value never appears in a binding, a pin, a stored generation, or any

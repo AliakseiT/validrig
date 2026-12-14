@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Map harness results into structured QMS records (r05 shapes).
 
 Design rule enforced here: the V&V *verdict* and pass/fail counts come from the

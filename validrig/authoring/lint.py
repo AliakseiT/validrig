@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Lint a loaded pack for authoring gaps.
 
 Errors are things that make the pack unable to grade properly (a rubric item with

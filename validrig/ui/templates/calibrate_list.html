@@ -2,6 +2,10 @@
 {% block content %}
 <h1>Calibrate run <code>{{ run_id }}</code></h1>
 <p><a href="/agreement/{{ run_id }}">View agreement &amp; gate →</a></p>
+{% if total %}
+<p><strong>{{ completed }} / {{ total }}</strong> sampled units graded.</p>
+<progress value="{{ completed }}" max="{{ total }}"></progress>
+{% endif %}
 <table>
   <thead><tr><th>Case</th><th>Perturbation</th><th>Status</th><th></th></tr></thead>
   <tbody>

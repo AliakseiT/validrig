@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Local recorded and private document-recognition SUT adapters.
 
 These adapters share the normal :class:`SUTAdapter` seam. A pack can compare a

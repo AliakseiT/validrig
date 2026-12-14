@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """QMS record mapping (r05 shapes).
 
 The load-bearing check: the V&V report verdict must come from the baseline

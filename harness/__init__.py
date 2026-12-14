@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Deprecated compatibility shim: the ``harness`` package was renamed to ``validrig``.
 
 Update imports (``from harness.x import y`` → ``from validrig.x import y``) and

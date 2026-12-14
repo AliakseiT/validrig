@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Agent perturbation axes: tool-availability ablation and tool-response degradation."""
 
 from pathlib import Path

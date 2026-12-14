@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Scaffold a new, valid, runnable pack skeleton.
 
 The output loads with ``load_pack`` and runs its ``smoke`` battery immediately

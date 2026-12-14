@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """QMS integration: map immutable harness results into audit-ready records.
 
 The engine emits structured records that mirror the DearAuditor Open QMS Baseline

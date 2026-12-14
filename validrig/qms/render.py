@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Render structured QMS records into YAML / Markdown documents.
 
 The structured record is the source of truth (and carries the attestation); the

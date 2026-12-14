@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Deterministic fake judge.
 
 Like the fake model, this exists so the pipeline runs and is testable offline,

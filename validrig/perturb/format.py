@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Format axis: render a case's elements into a single prompt-ready document.
 
 The same information can be presented as a raw text dump, as labeled structured

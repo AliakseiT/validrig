@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Deterministic fake tool-using agent.
 
 The offline, reproducible implementation of the agent trace protocol — the agent

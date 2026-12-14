@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Canonical JSON serialization and content hashing.
 
 Content hashes are the backbone of the versioning spine: two objects with the

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Language axis: present a case in a chosen language.
 
 Clinical performance is language-dependent, so a harness needs to characterize a

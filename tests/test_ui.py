@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Calibration UI: verifies the endpoints, storage, and the loop closing.
 
 Tests the DATA PATH (endpoints, human-grade persistence, agreement, gate) fully
@@ -144,3 +144,63 @@ def test_calibrate_unit_shows_local_recorded_reference(tmp_path):
     assert response.status_code == 200
     assert "Recorded reference output" in response.text
     assert "historical 44ai response" in response.text
+
+
+def test_calibrate_list_shows_progress(tmp_path):
+    from validrig.calibration.sample import select_calibration_sample
+
+    pack, store, _, run_id, client = _setup(tmp_path)
+    gens = store.read_generations(run_id)
+    sample = select_calibration_sample(
+        [(g.case_id, g.perturbation_id, g.sample_idx) for g in gens],
+        pack.judge.calibration_fraction,
+        seed=1,
+    )
+    r = client.get(f"/calibrate/{run_id}")
+    assert r.status_code == 200
+    assert f"0 / {len(sample)}" in r.text
+    assert "<progress" in r.text
+
+
+def test_calibrate_save_and_next_advances_to_next_ungraded(tmp_path):
+    from urllib.parse import unquote
+
+    from validrig.calibration.sample import select_calibration_sample
+
+    pack, store, _, run_id, client = _setup(tmp_path)
+    gens = store.read_generations(run_id)
+    sample = select_calibration_sample(
+        [(g.case_id, g.perturbation_id, g.sample_idx) for g in gens],
+        pack.judge.calibration_fraction,
+        seed=1,
+    )
+    assert len(sample) >= 2
+    grades_by_key = {(g.case_id, g.perturbation_id, g.sample_idx): g for g in store.read_grades(run_id)}
+
+    def submit_next(key_tuple):
+        grade = grades_by_key[key_tuple]
+        data = {
+            "key": f"{key_tuple[0]}::{key_tuple[1]}::{key_tuple[2]}",
+            "note": "",
+            "after": "next",
+        }
+        for item_id, score in grade.item_scores.items():
+            data[f"score__{item_id}"] = str(score)
+        return client.post(f"/calibrate/{run_id}/unit", data=data, follow_redirects=False)
+
+    # First unit -> redirects to second sampled unit
+    resp = submit_next(sample[0])
+    assert resp.status_code == 303
+    expected_second = f"{sample[1][0]}::{sample[1][1]}::{sample[1][2]}"
+    assert resp.headers["location"].startswith(f"/calibrate/{run_id}/unit?key=")
+    assert unquote(resp.headers["location"].split("key=", 1)[1]) == expected_second
+
+    # Grade remaining units except the last
+    for k in sample[1:-1]:
+        r = submit_next(k)
+        assert r.status_code == 303
+
+    # Last unit -> no more pending units, returns to list
+    last_resp = submit_next(sample[-1])
+    assert last_resp.status_code == 303
+    assert last_resp.headers["location"] == f"/calibrate/{run_id}"

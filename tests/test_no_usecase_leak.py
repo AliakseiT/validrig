@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Engine must contain zero use-case-specific vocabulary.
 
 Design goal #1: a new intended use is a new pack, not engine code. If any

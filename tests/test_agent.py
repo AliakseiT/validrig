@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Agent SUTs: deterministic mocks, trace emission, and process rubrics.
 
 The load-bearing test is right-answer-wrong-process: an agent that skips the

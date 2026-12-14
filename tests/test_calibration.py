@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 from validrig.calibration.agreement import cohen_kappa, compute_agreement
 from validrig.calibration.gate import evaluate_gate
 from validrig.calibration.models import HumanGrade
