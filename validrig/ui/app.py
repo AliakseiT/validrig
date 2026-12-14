@@ -13,22 +13,21 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
+from urllib.parse import quote
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
-from validrig.pathsafe import confined_path, is_safe_id
-
-from validrig.authoring.adjudicate import adjudicated_case_ids, write_adjudication
+from validrig.authoring.adjudicate import adjudicated_case_ids, adjudication_path, write_adjudication
 from validrig.calibration.agreement import compute_agreement
 from validrig.calibration.gate import evaluate_gate
 from validrig.calibration.models import HumanGrade
 from validrig.calibration.sample import select_calibration_sample
 from validrig.calibration.store import CalibrationStore
 from validrig.models.pack import Adjudication, Pack
+from validrig.pathsafe import confined_path, is_safe_id
 from validrig.perturb.expand import expand_battery
-from validrig.perturb.format import DOCUMENT_KEY, FormatTransformer
 from validrig.store.runstore import RunStore
 
 _TEMPLATES = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
@@ -127,6 +126,30 @@ def create_app(
         keys = [(g.case_id, g.perturbation_id, g.sample_idx) for g in gens]
         return select_calibration_sample(keys, fraction, seed=run.pins.seed)
 
+    def _next_pending(items: list, done: set, current) -> Any:
+        if current in items:
+            idx = items.index(current)
+            ordered = items[idx + 1 :] + items[:idx]
+        else:
+            ordered = items
+        return next((item for item in ordered if item != current and item not in done), None)
+
+    def _next_ungraded_key(run_id: str, after_key: tuple[str, str, int]) -> str | None:
+        nxt = _next_pending(_sample_for(run_id), calib_store.graded_keys(run_id), after_key)
+        return _key_str(nxt) if nxt is not None else None
+
+    def _next_unadjudicated_case(after_case_id: str) -> str | None:
+        case_ids = [c.case_id for c in sorted(pack.cases, key=lambda c: c.case_id)]
+        done = adjudicated_case_ids(pack_dir) if pack_dir else set()
+        return _next_pending(case_ids, done, after_case_id)
+
+    def _load_adjudication(case_id: str) -> Adjudication | None:
+        if pack_dir is not None:
+            path = adjudication_path(pack_dir, case_id)
+            if path.is_file():
+                return Adjudication(**json.loads(path.read_text(encoding="utf-8")))
+        return pack.adjudication(case_id)
+
     def _run_summary(run_id: str) -> dict[str, Any]:
         sample = _sample_for(run_id)
         graded = calib_store.graded_keys(run_id)
@@ -163,8 +186,12 @@ def create_app(
              "graded": k in graded}
             for k in sample
         ]
+        total = len(rows)
+        completed = sum(1 for r in rows if r["graded"])
         return _TEMPLATES.TemplateResponse(
-            request, "calibrate_list.html", {"run_id": run_id, "rows": rows}
+            request,
+            "calibrate_list.html",
+            {"run_id": run_id, "rows": rows, "total": total, "completed": completed},
         )
 
     @app.get("/calibrate/{run_id}/unit", response_class=HTMLResponse)
@@ -174,6 +201,8 @@ def create_app(
         documents = _documents_for(run_id)
         gens = {(g.case_id, g.perturbation_id, g.sample_idx): g for g in store.read_generations(run_id)}
         gen = gens.get(content_key)
+        sample = _sample_for(run_id)
+        graded = calib_store.graded_keys(run_id)
         return _TEMPLATES.TemplateResponse(
             request,
             "calibrate_unit.html",
@@ -186,6 +215,9 @@ def create_app(
                 "reference": _reference_output_for(run_id, content_key[0]),
                 "output": gen.raw_output if gen else "(generation not found)",
                 "items": pack.rubric.items,
+                "has_next": _next_ungraded_key(run_id, content_key) is not None,
+                "completed": len(graded & set(sample)),
+                "total": len(sample),
             },
         )
 
@@ -210,6 +242,13 @@ def create_app(
             created_at=clock(),
         )
         calib_store.append_human_grade(grade)
+        if str(form.get("after", "")) == "next":
+            nxt = _next_ungraded_key(run_id, content_key)
+            if nxt is not None:
+                return RedirectResponse(
+                    url=f"/calibrate/{run_id}/unit?key={quote(nxt, safe='')}",
+                    status_code=303,
+                )
         return RedirectResponse(url=f"/calibrate/{run_id}", status_code=303)
 
     @app.get("/agreement/{run_id}", response_class=HTMLResponse)
@@ -226,10 +265,6 @@ def create_app(
         )
 
     # ---- adjudication (per-case gold authoring; blind mode) ---------------
-
-    def _render_case_document(case) -> str:
-        rendered = FormatTransformer().expand(case, pack.case_schema, {"style": "structured"})
-        return str(rendered[0].case.elements[DOCUMENT_KEY])
 
     @app.get("/adjudicate", response_class=HTMLResponse)
     def adjudicate_list(request: Request):
@@ -255,7 +290,7 @@ def create_app(
     def adjudicate_case(request: Request, case_id: str):
         _guard_id(case_id, "case_id")
         case = pack.case(case_id)
-        existing = pack.adjudication(case_id)
+        existing = _load_adjudication(case_id)
         elements = []
         if case:
             for spec in pack.case_schema.elements:
@@ -277,6 +312,7 @@ def create_app(
                 "ground_truth": case.ground_truth if case else {},
                 "existing": existing,
                 "writable": pack_dir is not None,
+                "has_next": pack_dir is not None and _next_unadjudicated_case(case_id) is not None,
             },
         )
 
@@ -302,6 +338,10 @@ def create_app(
                 values=values,
             ),
         )
+        if str(form.get("after", "")) == "next":
+            nxt = _next_unadjudicated_case(case_id)
+            if nxt is not None:
+                return RedirectResponse(url=f"/adjudicate/{nxt}", status_code=303)
         return RedirectResponse(url="/adjudicate", status_code=303)
 
     return app

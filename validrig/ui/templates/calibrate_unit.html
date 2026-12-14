@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Grade generation</h1>
-<p class="muted">Run <code>{{ run_id }}</code> · case {{ case_id }} · perturbation <code>{{ perturbation_id }}</code></p>
+<p class="muted">Run <code>{{ run_id }}</code> · case {{ case_id }} · perturbation <code>{{ perturbation_id }}</code>{% if total %} · {{ completed }} / {{ total }} graded{% endif %}</p>
 
 <div class="comparison-grid">
   <section>
@@ -41,6 +41,11 @@
   </fieldset>
   {% endfor %}
   <p><label>Note (optional):<br><textarea name="note" rows="2" cols="60"></textarea></label></p>
-  <button type="submit">Save &amp; return</button>
+  <div class="actions">
+    {% if has_next %}
+    <button type="submit" name="after" value="next">Save &amp; next</button>
+    {% endif %}
+    <button type="submit" name="after" value="list">Save &amp; return</button>
+  </div>
 </form>
 {% endblock %}

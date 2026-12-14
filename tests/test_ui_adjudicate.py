@@ -119,3 +119,57 @@ def test_adjudicate_form_prefills_existing_values(tmp_path):
     # the pass radio for item_diagnosis should be checked
     assert 'name="score__item_diagnosis" value="1.0"' in r.text
     assert "checked" in r.text
+
+
+def test_re_opening_adjudication_reflects_newly_saved_values(tmp_path):
+    _, client = _client(tmp_path)
+    post = client.post("/adjudicate/C001", data={
+        "score__item_diagnosis": "1.0",
+        "score__item_molecular": "0.0",
+        "score__item_staging": "1.0",
+    })
+    assert post.status_code == 200
+
+    # Re-open C001 on the same TestClient without restarting/reloading pack
+    r = client.get("/adjudicate/C001")
+    assert r.status_code == 200
+    fail_radio = r.text.split('name="score__item_molecular" value="0"')[1].split(">")[0]
+    assert "checked" in fail_radio
+    pass_radio = r.text.split('name="score__item_molecular" value="1.0"')[1].split(">")[0]
+    assert "checked" not in pass_radio
+
+
+def test_adjudicate_save_and_next_advances_to_next_unadjudicated(tmp_path):
+    pack_dir, client = _client(tmp_path)
+    (pack_dir / "rubric" / "adjudication" / "C001.json").unlink()
+    (pack_dir / "rubric" / "adjudication" / "C002.json").unlink()
+
+    form = client.get("/adjudicate/C001")
+    assert form.status_code == 200
+    assert "Save &amp; next" in form.text
+
+    resp1 = client.post(
+        "/adjudicate/C001",
+        data={
+            "score__item_diagnosis": "1.0",
+            "score__item_molecular": "1.0",
+            "score__item_staging": "1.0",
+            "after": "next",
+        },
+        follow_redirects=False,
+    )
+    assert resp1.status_code == 303
+    assert resp1.headers["location"] == "/adjudicate/C002"
+
+    resp2 = client.post(
+        "/adjudicate/C002",
+        data={
+            "score__item_diagnosis": "1.0",
+            "score__item_molecular": "1.0",
+            "score__item_staging": "1.0",
+            "after": "next",
+        },
+        follow_redirects=False,
+    )
+    assert resp2.status_code == 303
+    assert resp2.headers["location"] == "/adjudicate"
