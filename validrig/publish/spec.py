@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """The per-pack publish spec (``publish.yaml``).
 
 Authored, plain-language content lives here — page identity (slug/title),

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Machine-derived facts for published content.
 
 Every number that appears on a published page resolves through this table, and

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Immutable, version-pinned result records — the versioning spine.
 
 Every result carries the full set of pins (pack, battery, SUT, judge, seed,

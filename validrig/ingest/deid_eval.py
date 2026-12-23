@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Measure a pseudonymizer's PHI redaction — the de-id validation record.
 
 Injects *synthetic* PHI at known positions into notes and checks each injected

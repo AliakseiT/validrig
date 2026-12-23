@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Production event model — deliberately aggregate-safe (no PHI).
 
 A production event records only which contract elements were *present* in a

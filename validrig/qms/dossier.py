@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Consolidated validation dossier — one assembled, attested record per run.
 
 Pulls the per-run QMS records (V&V plan, V&V report, input contract, and — when

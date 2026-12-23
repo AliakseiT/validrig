@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Lightweight Presidio pseudonymizer (optional extra: ``[deid]``).
 
 Uses Microsoft Presidio in a deliberately lightweight configuration — a small

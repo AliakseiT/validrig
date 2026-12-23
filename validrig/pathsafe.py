@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Path-safety helpers for identifiers that become filesystem paths.
 
 Case ids and run ids arrive from untrusted input (URL path parameters in the

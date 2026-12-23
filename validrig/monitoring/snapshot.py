@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Aggregate production events into a MonitoringSnapshot.
 
 Reports the override rate (with a bootstrap CI) and, per contract element, the

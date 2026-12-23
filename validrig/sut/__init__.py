@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """System-under-test adapters. All SUTs present the same ``generate`` interface."""
 
 from validrig.sut.base import GenerationOutput, SUTAdapter

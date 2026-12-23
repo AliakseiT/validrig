@@ -93,5 +93,5 @@ python3.12 -m venv .venv && .venv/bin/pip install -e ".[dev]"
   `pathsafe.py`
 - Demo packs: `packs/demo-tumor-board/` (LLM), `packs/demo-agent/` (tool-using agent)
 - Tests: `tests/` (one file per subsystem + integration gates)
-- Repo: `github.com/AliakseiT/validrig` (private); commits authored
+- Repo: `github.com/AliakseiT/validrig` (public, Apache-2.0); commits authored
   as the AliakseiT noreply identity, no Claude attribution.

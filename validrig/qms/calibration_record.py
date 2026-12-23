@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Calibration status as a QMS artifact.
 
 Judge-human agreement (kappa) and the gate verdict, rendered as a signable,

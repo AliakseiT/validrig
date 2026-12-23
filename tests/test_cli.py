@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """CLI coverage, including a cross-process determinism check.
 
 The in-process determinism test cannot catch cross-process nondeterminism (e.g.
@@ -68,3 +68,70 @@ def test_cli_diff_reports_regression(tmp_path):
     proc = _run_cli(["diff", "--out", str(out), "--baseline", a, "--candidate", b], REPO)
     combined = proc.stdout
     assert "regression diff" in combined
+
+
+def test_cli_runs_lists_and_filters_runs(tmp_path, capsys):
+    from validrig.cli import main
+
+    missing = tmp_path / "missing"
+    rc = main(["runs", "--runs", str(missing)])
+    assert rc == 0
+    assert not missing.exists()
+    assert f"no runs in {missing}" in capsys.readouterr().out
+
+    out = tmp_path / "runs"
+    assert main(["run", str(PACK), "--battery", "regression", "--out", str(out), "--seed", "1"]) == 0
+    capsys.readouterr()
+
+    run_ids = sorted(p.name for p in (out / "runs").iterdir())
+    assert len(run_ids) == 2
+
+    rc = main(["runs", "--runs", str(out)])
+    assert rc == 0
+    table = capsys.readouterr().out
+    assert "RUN_ID" in table
+    for rid in run_ids:
+        assert rid in table
+    assert "fake-baseline" in table
+    assert "fake-regressed" in table
+    assert "PASS" in table
+
+    rc = main(["runs", "--runs", str(out), "--sut", "fake-baseline", "--json"])
+    assert rc == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert len(payload) == 1
+    assert payload[0]["sut_id"] == "fake-baseline"
+    assert payload[0]["pack_id"] == "demo-tumor-board"
+    assert payload[0]["battery_id"] == "regression"
+    assert payload[0]["acceptance"] == "PASS"
+
+
+def test_cli_runs_flag_alias_works_on_diff_and_dossier(tmp_path, capsys):
+    from validrig.cli import main
+
+    out = tmp_path / "runs"
+    assert main(["run", str(PACK), "--battery", "regression", "--out", str(out), "--seed", "1"]) == 0
+    capsys.readouterr()
+
+    run_ids = sorted(p.name for p in (out / "runs").iterdir())
+    a, b = run_ids
+    assert main(["diff", "--runs", str(out), "--baseline", a, "--candidate", b]) == 0
+    assert "regression diff" in capsys.readouterr().out
+
+    assert main(["dossier", str(PACK), "--run", a, "--runs", str(out)]) == 0
+    assert (out / "runs" / a / "qms" / "dossier.html").exists()
+
+
+def test_cli_clean_error_on_missing_pack_or_run(tmp_path, capsys):
+    from validrig.cli import main
+
+    runs_dir = tmp_path / "runs"
+    rc = main(["run", str(tmp_path / "nope"), "--battery", "smoke", "--out", str(runs_dir)])
+    assert rc == 2
+    err = capsys.readouterr().err
+    assert err.startswith("error:")
+
+    rc = main(["diff", "--runs", str(runs_dir), "--baseline", "missing1", "--candidate", "missing2"])
+    assert rc == 2
+    err = capsys.readouterr().err
+    assert "error: no such run:" in err

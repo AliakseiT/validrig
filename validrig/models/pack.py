@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Declarative pack schema — the content that defines an intended use.
 
 An ``IntendedUsePack`` is authored, versioned content: manifest, case schema,

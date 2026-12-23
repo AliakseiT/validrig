@@ -56,7 +56,12 @@
     {% endif %}
   </fieldset>
   {% endfor %}
-  <button type="submit"{% if not writable %} disabled{% endif %}>Save gold &amp; return</button>
+  <div class="actions">
+    {% if writable and has_next %}
+    <button type="submit" name="after" value="next">Save &amp; next</button>
+    {% endif %}
+    <button type="submit" name="after" value="list"{% if not writable %} disabled{% endif %}>Save gold &amp; return</button>
+  </div>
   {% if not writable %}<p class="pill block">Read-only — cannot save.</p>{% endif %}
 </form>
 {% endblock %}

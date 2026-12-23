@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Analysis over graded results.
 
 The central quantity is the *information value* of each input element: how much

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Agent-specific perturbation axes: the tool environment, not the document.
 
 Unlike ablation/format/language (which rewrite the case), these axes perturb the

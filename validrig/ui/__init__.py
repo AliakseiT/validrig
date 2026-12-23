@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Human-in-the-loop review UI (optional extra: ``pip install validrig[ui]``).
 
 A thin, server-rendered FastAPI app for judge calibration: a clinician

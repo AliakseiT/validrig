@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Deterministic fake model — a first-class SUT adapter.
 
 The fake model makes the whole pipeline runnable and testable offline, and makes

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """RegressionDiff: prove the diff names a known regression precisely.
 
 The demo pack ships a deliberately-regressed SUT (``fake-regressed``) that has

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Agent SUTs: deterministic tool mocks + a fake agent that emits a trace.
 
 The engine *wraps* an agent that runs its own loop and emits observable steps; it

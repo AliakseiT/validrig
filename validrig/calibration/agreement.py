@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Judge-human agreement statistics.
 
 Joins the judge's stored grades with human double-grades and computes, per rubric

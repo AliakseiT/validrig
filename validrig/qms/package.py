@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """QMS package manifest — the index that makes the package a package.
 
 Ties the documents produced for one validation campaign to their shared pinned

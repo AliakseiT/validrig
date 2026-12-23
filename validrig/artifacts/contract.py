@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """InputContract extraction.
 
 The input contract is the product's core derived artifact: for a given system

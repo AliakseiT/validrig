@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 from validrig.models.pack import Case, CaseSchema, ElementSpec
 from validrig.perturb.ablation import AblationTransformer
 from validrig.perturb.base import get_transformer
